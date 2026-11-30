@@ -2,7 +2,9 @@
 
 ## Where the imagery stands
 
-Every image on the site is a Cycles render of the committed `public/models/arc01.glb`. That keeps the campaign stills, the gallery and the live configurator on one silhouette. The renders are clean and consistent, but they still read as CGI rather than photography:
+> **Update (2026-11-30).** Three owner-supplied AI-generated editorial concept images now sit on the home cover and at the end of the ARC-01 gallery, under separate `editorial-*` names. They do **not** fulfil any shot below: they show a four-door body that differs from ARC-01, and their sizes (1774 × 887 and 1536 × 1024) are below the targets. Every shot in the table is still the Cycles render. See `docs/IMAGE_INTEGRATION_REPORT.md`.
+
+Apart from those editorial concepts, every image on the site is a Cycles render of the committed `public/models/arc01.glb`. That keeps the campaign stills, the gallery and the live configurator on one silhouette. The renders are clean and consistent, but they still read as CGI rather than photography:
 
 - The procedural body is smooth and simplified. There are no panel tolerances, no sealing rubbers, no badging, no tyre sidewall detail, and the glass is an opaque dark mirror because there is no cabin behind it.
 - The rooms are built from planes and noise textures, with no real-world clutter, dust or lens character.

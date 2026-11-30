@@ -7,3 +7,4 @@ test-results/
 next-env.d.ts
 .audit-worktrees/
 renders/
+editorial-src/

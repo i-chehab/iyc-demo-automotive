@@ -29,7 +29,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       <LegacyConfigRedirect lang={lang} />
 
       <section className="cover" aria-labelledby="cover-title">
-        <Picture name="campaign-hero" alt={h.heroAlt} sizes="100vw" className="cover__img" priority />
+        {/* AI-generated editorial concept (owner-approved); the model-exact render stays the OG image and in the gallery */}
+        <Picture name="editorial-campaign-hero" alt={h.coverAlt} sizes="100vw" className="cover__img cover__img--editorial" priority />
         <div className="cover__shade" aria-hidden="true" />
         <div className="cover__content">
           <span className="label cover__kicker">{h.kicker}</span>
@@ -53,7 +54,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             </Cta>
           </div>
         </div>
-        <RenderNote tone="light">{c.renderNote}</RenderNote>
+        <RenderNote tone="light">{c.editorialNote}</RenderNote>
       </section>
 
       <section className="intro wrap" aria-labelledby="intro-title">

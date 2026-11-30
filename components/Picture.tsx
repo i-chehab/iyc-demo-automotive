@@ -1,5 +1,5 @@
-import { preload } from "react-dom";
 import manifest from "@/lib/image-manifest.json";
+import { HeroPreload } from "./HeroPreload";
 
 type Entry = { w: number; h: number; widths: number[] };
 const IMAGES = manifest as Record<string, Entry>;
@@ -37,21 +37,26 @@ export function Picture({
   const e = imageEntry(name);
   const set = (ext: string) => e.widths.map((w) => `/images/campaign/${name}-${w}.${ext} ${w}w`).join(", ");
   const fallbackW = [...e.widths].reverse().find((x) => x <= 1600) ?? e.widths[0]!;
-  // hero only: let the browser start the AVIF download from the <head>
-  if (priority) preload(`/images/campaign/${name}-${fallbackW}.avif`, { as: "image", imageSrcSet: set("avif"), imageSizes: sizes, type: "image/avif", fetchPriority: "high" });
+  // hero only: let the browser start the AVIF download from the <head>. Issued from a client
+  // component: a server-side preload() also lands in the route's RSC prefetch payload, which made
+  // every page that prefetched this route download its hero image too.
+  const hint = priority ? <HeroPreload href={`/images/campaign/${name}-${fallbackW}.avif`} srcSet={set("avif")} sizes={sizes} /> : null;
   return (
-    <picture className={className}>
-      <source type="image/avif" srcSet={set("avif")} sizes={sizes} />
-      <source type="image/webp" srcSet={set("webp")} sizes={sizes} />
-      <img
-        src={`/images/campaign/${name}-${fallbackW}.webp`}
-        alt={alt}
-        width={e.w}
-        height={e.h}
-        loading={priority ? "eager" : "lazy"}
-        decoding={priority ? "sync" : "async"}
-        fetchPriority={priority ? "high" : undefined}
-      />
-    </picture>
+    <>
+      {hint}
+      <picture className={className}>
+        <source type="image/avif" srcSet={set("avif")} sizes={sizes} />
+        <source type="image/webp" srcSet={set("webp")} sizes={sizes} />
+        <img
+          src={`/images/campaign/${name}-${fallbackW}.webp`}
+          alt={alt}
+          width={e.w}
+          height={e.h}
+          loading={priority ? "eager" : "lazy"}
+          decoding={priority ? "sync" : "async"}
+          fetchPriority={priority ? "high" : undefined}
+        />
+      </picture>
+    </>
   );
 }

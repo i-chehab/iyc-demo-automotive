@@ -19,6 +19,7 @@ export const en: SiteContent = {
   },
   breadcrumb: "Breadcrumb",
   renderNote: "Computer render of the digital study model — not a photograph",
+  editorialNote: "AI-generated concept image — not a photograph, not an exact render of ARC-01, not client work",
   drawingNote: "Sketch-stage line drawing — no model or vehicle exists",
   readMore: "Read",
   footer: {
@@ -48,6 +49,8 @@ export const en: SiteContent = {
     configure: "Configure",
     heroAlt:
       "ARC-01 in Chalk white with titanium Vane wheels, front three-quarter view in a dark gallery, a thin horizontal light slot glowing on the wall behind it.",
+    coverAlt:
+      "AI-generated concept image of a pale silver four-door car with a full-width front light bar, in a dark gallery with a warm horizontal light slot on the wall. It is not the modelled ARC-01.",
     intro: {
       kicker: "The studio",
       title: "We draw with restraint, then let the light do the rest.",
@@ -161,7 +164,22 @@ export const en: SiteContent = {
         { image: "detail-light", alt: "Close-up of the nose in Fjord teal in a dark room, the white light line lit across the front.", caption: "Front light line · Night" },
         { image: "detail-shoulder", alt: "The rear haunch and shoulder line in Oxide red, seen low from behind in a dark gallery.", caption: "Shoulder line · Oxide" },
         { image: "campaign-hero", alt: "Chalk white ARC-01 in a dark gallery with a horizontal light slot on the wall.", caption: "Chalk · Titanium · Vane" },
+        {
+          image: "editorial-front-three-quarter",
+          alt: "AI-generated concept image: front three-quarter view of a pale silver four-door car with a full-width front light bar and multi-blade wheels, in a dark gallery with warm vertical light slots.",
+          caption: "AI-generated concept · Front three-quarter · not the modelled ARC-01",
+          editorial: true,
+        },
+        {
+          image: "editorial-rear-three-quarter",
+          alt: "AI-generated concept image: rear three-quarter view of the same pale silver four-door car, its full-width red rear light bar lit, in a dark gallery.",
+          caption: "AI-generated concept · Rear three-quarter · not the modelled ARC-01",
+          editorial: true,
+        },
       ],
+      editorialFlag: "AI-generated concept",
+      editorialNote:
+        "Images marked “AI-generated concept” are not photographs, exact renders or client work. They show a four-door body, multi-blade wheels and a pale silver paint that differ from the modelled two-seat ARC-01, and they match no configuration you can select.",
     },
     story: {
       kicker: "Design story",
@@ -524,7 +542,7 @@ export const en: SiteContent = {
     faq: [
       { q: "Can I buy or reserve ARC-01?", a: "No. ARC-01 is a design study by a fictional studio. There is no vehicle, price, reservation or order." },
       { q: "Can I book a test drive or visit a dealer?", a: "No. There are no dealers, showrooms or test drives. The configurator is the only place to see ARC-01." },
-      { q: "Are the images photographs?", a: "No. Every image is a computer render of the same digital model the configurator uses, or a line drawing, and each is labelled as such." },
+      { q: "Are the images photographs?", a: "No. The renders are computer renders of the same digital model the configurator uses, and the drawings are line drawings. Three images — the home cover and two gallery frames — are AI-generated concept images that differ from the modelled car. Each image is labelled as what it is." },
       { q: "Are the dimensions real?", a: "They are measured from the digital study model to describe its proportions. They are not a vehicle specification." },
       { q: "Who made this?", a: "IYC, as a concept demonstration of interactive 3D product experiences. Ostrel and every product name on the site are invented." },
     ],

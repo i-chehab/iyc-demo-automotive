@@ -28,6 +28,37 @@
       1200
     ]
   },
+  "editorial-campaign-hero": {
+    "w": 1774,
+    "h": 887,
+    "widths": [
+      480,
+      800,
+      1200,
+      1600,
+      1774
+    ]
+  },
+  "editorial-front-three-quarter": {
+    "w": 1536,
+    "h": 1024,
+    "widths": [
+      480,
+      800,
+      1200,
+      1536
+    ]
+  },
+  "editorial-rear-three-quarter": {
+    "w": 1536,
+    "h": 1024,
+    "widths": [
+      480,
+      800,
+      1200,
+      1536
+    ]
+  },
   "front-three-quarter": {
     "w": 1800,
     "h": 1200,

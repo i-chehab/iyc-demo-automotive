@@ -1,6 +1,6 @@
 # Ostrel — ARC-01 concept site (IYC creative demo D02)
 
-A bilingual (English / Arabic) multi-page website for **Ostrel Form Studio**, a fictional automotive design studio, built around **ARC-01**, an original procedurally modelled concept coupé, and its live 3D configurator. It's an IYC concept demo, not client work. There is no real brand, vehicle, price, dealer, order flow or performance claim, and every image is labelled as a computer render or a line drawing.
+A bilingual (English / Arabic) multi-page website for **Ostrel Form Studio**, a fictional automotive design studio, built around **ARC-01**, an original procedurally modelled concept coupé, and its live 3D configurator. It's an IYC concept demo, not client work. There is no real brand, vehicle, price, dealer, order flow or performance claim, and every image is labelled as what it is: a computer render, a line drawing, or (for three owner-supplied editorial images) an AI-generated concept.
 
 **Routes** (each one exists under `/en/` and `/ar/`, with a statically exported `index.html`):
 
@@ -90,6 +90,8 @@ pnpm images           # AVIF + WebP variants (480–2400 px) into public/images/
 ```
 
 `blender/campaign_stills.py` imports `public/models/arc01.glb` rather than regenerating geometry, so the stills always match the configurator. It builds the dark gallery, the pale cyclorama and the dusk hall from planes, a cove and area lights; the polished-concrete floor is procedural noise. Flags: `--preview` (30 % size, 16 samples), `--shots a,b`, `--samples N`. The committed stills were rendered with Blender 5.1.2 as the `bpy` Python module (`pip install bpy==5.1.2` on Python 3.13, then `python blender/campaign_stills.py -- --out renders`); the `pnpm assets:campaign` form uses a Blender binary instead. `renders/` holds the lossless masters and is git-ignored. `components/Picture.tsx` serves the variants as `<picture>` with intrinsic sizes and preloads only the page hero. Gaps in photographic realism and briefs for upgrading are in `docs/IMAGE_BRIEFS.md`.
+
+Three owner-supplied AI-generated editorial concept images are encoded separately with `python3 scripts/encode_images.py --editorial <dir>`. The command checks each PNG's SHA-256 and size first, and writes `editorial-*` variants that no render can overwrite. They appear only on the home cover and as two flagged frames at the end of the ARC-01 gallery. Sources, crops, labels and open issues are in `docs/IMAGE_INTEGRATION_REPORT.md`.
 
 The previous (v1) generator, GLB, drawings and stills are kept in `asset-backup/v1/`. To revert, copy them back into `blender/` and `public/`.
 
@@ -189,6 +191,6 @@ Nothing in this repo deploys, pushes or changes DNS.
 
 ## Licensing
 
-See `ASSET_LICENSES.md`. All geometry, drawings and renders are original and generated here. No stock imagery, photographs or AI-generated images are used. Typefaces are SIL OFL. The implementation report for this version is `docs/REPORT.md`.
+See `ASSET_LICENSES.md`. All geometry, drawings and renders are original and generated here. The only exception is three owner-supplied AI-generated editorial concept images, which are labelled on the site and documented with their hashes in `ASSET_LICENSES.md`. No stock imagery or photographs are used. Typefaces are SIL OFL. The implementation report for this version is `docs/REPORT.md`.
 # iyc-demo-automotive
 # iyc-demo-automotive
