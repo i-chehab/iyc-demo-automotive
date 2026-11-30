@@ -141,7 +141,7 @@ The site is a fully static export: HTML, JS, CSS, one GLB and images. There's no
 | Build machine | Node 22.x, pnpm 10.34.9, about 650 MB disk for `node_modules` + `.next`, ≥ 2 GB RAM recommended. Measured: about 20 s and about 0.86 GB peak RSS for the largest process on an 8-core laptop, after install. |
 | Build-time network | npm registry (`pnpm install`) and Google Fonts (`pnpm build`) |
 | Build-time variables | `NEXT_PUBLIC_SITE_URL`: the public origin, for example `https://arc01.example.com`. It's baked into the canonical, hreflang and Open Graph URLs. `NEXT_PUBLIC_ALLOW_INDEXING=1` removes the noindex directive (only after publication approval). |
-| Output | `out/`, 5.1 MB in total. The largest file is `models/arc01.glb`: 2.0 MB raw, about 0.9 MB gzipped. |
+| Output | `out/`, about 11 MB in total (24 locale pages + gate). The largest file is `models/arc01.glb`: 2.0 MB raw, about 0.9 MB gzipped. Campaign images add 2.1 MB across all AVIF/WebP variants; a page downloads only the variants it needs. |
 | Runtime | Any static host, CDN or nginx. No Node process is required in production. |
 
 ### Commands (static host)
@@ -182,7 +182,8 @@ The image runs nginx only. TLS is expected to terminate at a proxy, load balance
 - **No security headers beyond the basics.** nginx sends `X-Content-Type-Options` and `Referrer-Policy` only. HTTPS, HSTS and a Content-Security-Policy are left to the edge. A CSP would need to allow Next's inline bootstrap scripts.
 - **The Docker image build wasn't run end to end here.** `node:22-alpine` wasn't cached locally and the registry link is slow. The runtime half was verified: the exact `docker/nginx.conf` on `nginx:1.27-alpine` serving the built `out/`, checked for MIME types, gzip, redirects, 404 and caching, plus a browser load with the model ready and no console errors.
 - **Uncompressed geometry.** The GLB has no Draco or meshopt compression; transfer size depends on the host's gzip or brotli.
-- **Limited browser coverage.** Tests cover Chromium only, with software WebGL and an Intel integrated GPU. Safari, Firefox and real phones are untested.
+- **Limited browser coverage.** Tests cover Chromium only. The V2 configurator was also checked on an Intel integrated GPU; this version ran with software WebGL (SwiftShader) only. Safari, Firefox and real phones are untested.
+- **Unbranded 404.** Unknown URLs get the default Next.js `404.html`. A bilingual branded page would need the experimental `globalNotFound` flag, which was left off.
 
 Nothing in this repo deploys, pushes or changes DNS.
 

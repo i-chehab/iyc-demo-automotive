@@ -152,6 +152,10 @@ test.describe("navigation", () => {
     const panel = page.locator(".menu-panel");
     await expect(panel).toBeVisible();
     await expect(panel.getByRole("link", { name: "صالة العرض" })).toBeVisible();
+    // the panel must cover the viewport below the header (regression: it collapsed to a strip)
+    const box = (await panel.boundingBox())!;
+    expect(box.height).toBeGreaterThan((page.viewportSize()?.height ?? 800) * 0.8);
+    await expect(panel.getByRole("link", { name: "خصّص" })).toBeInViewport();
     await expect(panel.getByRole("link").first()).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();

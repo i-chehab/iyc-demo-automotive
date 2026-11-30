@@ -2095,3 +2095,10 @@ main > article > .cta-band:last-child {
     white-space: nowrap;
   }
 }
+
+/* backdrop-filter makes the header the containing block for position:fixed children;
+   drop it while the menu is open so the panel can cover the viewport */
+.site-header[data-menu="open"] {
+  backdrop-filter: none;
+  background: var(--bone);
+}
