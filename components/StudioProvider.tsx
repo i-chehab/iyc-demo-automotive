@@ -13,11 +13,15 @@ import {
 } from "react";
 import {
   DEFAULT_CONFIG,
+  VIEWS,
   configFromSearch,
   configToSearch,
   type Config,
   type View,
 } from "@/lib/options";
+
+/** Fired on window after the configuration is written to the URL (the locale switch listens). */
+export const CONFIG_EVENT = "ostrel:config";
 import type { Locale } from "@/lib/i18n";
 
 interface ViewRequest {
@@ -63,11 +67,23 @@ export function StudioProvider({ locale, children }: { locale: Locale; children:
     () => false,
   );
 
-  // Restore a shared configuration from the URL once, after hydration.
+  // Restore a shared configuration (and an optional ?view= camera deep link) from the URL once.
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
     const fromUrl = configFromSearch(window.location.search);
+    const v = params.get("view");
+    if (v !== null) {
+      // the camera is a one-off instruction, not part of the configuration: drop it from the address
+      params.delete("view");
+      const rest = params.toString();
+      window.history.replaceState(window.history.state, "", `${window.location.pathname}${rest ? `?${rest}` : ""}${window.location.hash}`);
+    }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from an external source (URL)
     setConfig(fromUrl);
+    if (v && (VIEWS as readonly string[]).includes(v)) {
+      setView(v as View);
+      setViewRequest((r) => ({ view: v as View, nonce: r.nonce + 1 }));
+    }
     setHydrated(true);
   }, []);
 
@@ -76,11 +92,8 @@ export function StudioProvider({ locale, children }: { locale: Locale; children:
     const search = configToSearch(config, window.location.search);
     const url = `${window.location.pathname}${search}${window.location.hash}`;
     window.history.replaceState(window.history.state, "", url);
+    window.dispatchEvent(new Event(CONFIG_EVENT));
   }, [config, hydrated]);
-
-  useEffect(() => {
-    document.documentElement.dataset.motion = reducedMotion ? "reduced" : "full";
-  }, [reducedMotion]);
 
   const update = useCallback((patch: Partial<Config>) => setConfig((c) => ({ ...c, ...patch })), []);
   const reset = useCallback(() => setConfig(DEFAULT_CONFIG), []);

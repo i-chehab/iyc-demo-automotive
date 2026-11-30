@@ -4,11 +4,11 @@ import { code, trackErrors, waitFor3D } from "./helpers";
 test.describe("configurator (EN)", () => {
   test("loads the 3D model and every option updates model, summary and URL", async ({ page }) => {
     const errors = trackErrors(page);
-    await page.goto("/en/");
+    await page.goto("/en/configure/");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("ARC—01");
-    await expect(page.getByRole("note")).toContainText("IYC concept demo");
+    await expect(page.getByRole("note").first()).toContainText("IYC concept demo");
     await waitFor3D(page);
     await expect(code(page)).toHaveText("A01-BAS-VAN-GRA-STU");
     // only the selected rim design is visible on the loaded model
@@ -35,7 +35,7 @@ test.describe("configurator (EN)", () => {
   });
 
   test("camera presets, keyboard orbit and reset view", async ({ page }) => {
-    await page.goto("/en/");
+    await page.goto("/en/configure/");
     await waitFor3D(page);
     const stage = page.getByTestId("stage");
     const views = page.getByRole("toolbar", { name: "Camera views" });
@@ -66,7 +66,7 @@ test.describe("configurator (EN)", () => {
   });
 
   test("shared link restores a configuration", async ({ page }) => {
-    await page.goto("/en/?paint=fjord&wheel=monolith&trim=titanium&light=dusk");
+    await page.goto("/en/configure/?paint=fjord&wheel=monolith&trim=titanium&light=dusk");
     await expect(code(page)).toHaveText("A01-FJD-MON-TIT-DSK");
     await expect(page.getByRole("radio", { name: /Fjord/ })).toBeChecked();
     // regression: options restored before the GLB arrives must reach the loaded meshes
@@ -85,7 +85,7 @@ test.describe("configurator (EN)", () => {
 
   test("every wheel, trim, light and camera state applies", async ({ page }) => {
     const errors = trackErrors(page);
-    await page.goto("/en/");
+    await page.goto("/en/configure/");
     await waitFor3D(page);
     const stage = page.getByTestId("stage");
     const rims = { Monolith: "Rim_Monolith", Vane: "Rim_Vane", Lattice: "Rim_Lattice" } as const;
@@ -117,7 +117,7 @@ test.describe("configurator (EN)", () => {
   });
 
   test("story close-ups open the matching configuration", async ({ page }) => {
-    await page.goto("/en/");
+    await page.goto("/en/configure/");
     await waitFor3D(page);
     await expect(page.getByRole("img", { name: /front three-quarter in a dark studio/ })).toBeAttached();
     await page.getByRole("button", { name: "Show this wheel" }).click();
@@ -130,7 +130,7 @@ test.describe("configurator (EN)", () => {
   });
 
   test("story CTA frames the studio", async ({ page }) => {
-    await page.goto("/en/");
+    await page.goto("/en/configure/");
     await waitFor3D(page);
     await page.getByRole("button", { name: "Switch to night" }).click();
     await expect(page.locator("figure.viewer")).toHaveAttribute("data-light", "night");
@@ -142,9 +142,10 @@ test.describe("configurator (EN)", () => {
   });
 
   test("inquiry CTAs link to iyc.global without a fake submission", async ({ page }) => {
-    await page.goto("/en/");
+    await page.goto("/en/configure/");
+    // summary CTA, inquiry section CTA, footer link
     const ctas = page.locator('a[href="https://iyc.global/"]');
-    await expect(ctas).toHaveCount(2);
+    await expect(ctas).toHaveCount(3);
     for (const a of await ctas.all()) {
       await expect(a).toHaveAttribute("target", "_blank");
       await expect(a).toHaveAttribute("rel", /noopener/);
@@ -153,7 +154,7 @@ test.describe("configurator (EN)", () => {
   });
 
   test("metadata and social preview", async ({ page, request }) => {
-    await page.goto("/en/");
+    await page.goto("/en/configure/");
     await expect(page).toHaveTitle(/ARC-01/);
     const og = page.locator('meta[property="og:image"]');
     await expect(og).toHaveAttribute("content", /og-image\.jpg/);
@@ -166,7 +167,7 @@ test.describe("configurator (EN)", () => {
 test.describe("Arabic / RTL", () => {
   test("RTL layout with Arabic content and working options", async ({ page }) => {
     const errors = trackErrors(page);
-    await page.goto("/ar/");
+    await page.goto("/ar/configure/");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("دراسةٌ في خطٍّ واحدٍ متّصل");
@@ -181,7 +182,7 @@ test.describe("Arabic / RTL", () => {
       expect(panel.x).toBeLessThan(stage.x);
     }
     const lang = page.locator("a.lang").first();
-    await expect(lang).toHaveAttribute("href", "/en/?paint=oxide&light=night");
+    await expect(lang).toHaveAttribute("href", "/en/configure/?paint=oxide&light=night");
     expect(errors).toEqual([]);
   });
 });
@@ -189,7 +190,7 @@ test.describe("Arabic / RTL", () => {
 test.describe("reduced motion", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
   test("motion preference is honoured", async ({ page }) => {
-    await page.goto("/en/");
+    await page.goto("/en/configure/");
     await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
     await waitFor3D(page);
     const stage = page.getByTestId("stage");
@@ -204,10 +205,11 @@ test.describe("reduced motion", () => {
 test.describe("layout", () => {
   test("no horizontal overflow, all sections present", async ({ page }) => {
     for (const lang of ["en", "ar"]) {
-      await page.goto(`/${lang}/`);
+      await page.goto(`/${lang}/configure/`);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, `${lang} horizontal overflow`).toBeLessThanOrEqual(0);
-      for (const id of ["studio", "notes", "process", "inquire"]) await expect(page.locator(`#${id}`)).toBeAttached();
+      // V2's "process" section now lives on /technology/ (covered in site.spec.ts)
+      for (const id of ["studio", "notes", "inquire"]) await expect(page.locator(`#${id}`)).toBeAttached();
     }
   });
 });

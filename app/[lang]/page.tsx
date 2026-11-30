@@ -1,297 +1,204 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
+import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ConfigPanel } from "@/components/ConfigPanel";
-import { InquiryCode } from "@/components/InquiryCode";
-import { LangSwitch } from "@/components/LangSwitch";
-import { Reveal } from "@/components/Reveal";
-import { StudioLink } from "@/components/StudioLink";
-import { StudioProvider } from "@/components/StudioProvider";
-import { Viewer } from "@/components/Viewer";
-import { DICTS, INQUIRY_URL, isLocale, type Locale } from "@/lib/i18n";
-import { MODEL_FACTS, type Config, type View } from "@/lib/options";
+import { Picture } from "@/components/Picture";
+import { LegacyConfigRedirect } from "@/components/site/LegacyConfigRedirect";
+import { StoryCard } from "@/components/site/StoryCard";
+import { Cta, RenderNote, SectionHead } from "@/components/site/ui";
+import { CONTENT } from "@/lib/content";
+import { isLocale } from "@/lib/i18n";
+import { pageMeta } from "@/lib/meta";
+import { href } from "@/lib/routes";
 
-// The elevation is inlined so its stroke inherits colour and can be drawn in on scroll.
-const SIDE_SVG = readFileSync(path.join(process.cwd(), "public/drawings/arc01-side.svg"), "utf8").replace(
-  /<title>.*?<\/title>/,
-  "",
-);
-
-// Each close-up links back to the live model in the same configuration and framing.
-const STORY_SHOTS: { src: string; view: View; patch: Partial<Config> }[] = [
-  { src: "/images/story-wheel.webp", view: "wheel", patch: { paint: "chalk", trim: "titanium", wheel: "monolith", light: "studio" } },
-  { src: "/images/story-light.webp", view: "front", patch: { paint: "fjord", trim: "graphite", wheel: "vane", light: "night" } },
-  { src: "/images/story-glass.webp", view: "threeQuarter", patch: { paint: "basalt", trim: "bronze", wheel: "vane", light: "studio" } },
-];
-
-const CHAPTER_ACTIONS: { view: View; patch?: Partial<Config> }[] = [
-  { view: "profile" },
-  { view: "top" },
-  { view: "wheel" },
-  { view: "front", patch: { light: "night" } },
-];
-
-function fmt(locale: Locale, n: number) {
-  return new Intl.NumberFormat(locale === "ar" ? "ar-u-nu-latn" : "en", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(n);
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLocale(lang)) return {};
+  return pageMeta(lang, "/", CONTENT[lang].home.meta, "campaign-hero", CONTENT[lang].home.heroAlt);
 }
 
-export default async function Page({ params }: { params: Promise<{ lang: string }> }) {
+export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const t = DICTS[lang];
+  const c = CONTENT[lang];
+  const h = c.home;
+  const m = c.models;
+  const studies = c.studies.items;
 
   return (
-    <StudioProvider locale={lang}>
-      <a className="skip" href="#studio">
-        {t.skip}
-      </a>
+    <>
+      <LegacyConfigRedirect lang={lang} />
 
-      <header className="site-header">
-        <a className="brand" href={`/${lang}/`} aria-label="Ostrel Form Studio">
-          <span className="brand__mark" aria-hidden="true">
-            <svg viewBox="0 0 32 32" width="22" height="22">
-              <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" strokeWidth="2.5" />
-              <path d="M4 19.5 C 11 13.5, 21 13.5, 28 19.5" fill="none" stroke="currentColor" strokeWidth="2.5" />
-            </svg>
-          </span>
-          <span className="brand__word" dir="ltr">
-            OSTREL
-          </span>
-          <span className="brand__sub">{t.brandSub}</span>
-        </a>
-        <nav className="site-nav" aria-label={t.nav.label}>
-          <ul>
-            <li>
-              <a href="#studio">{t.nav.configure}</a>
-            </li>
-            <li>
-              <a href="#notes">{t.nav.notes}</a>
-            </li>
-            <li>
-              <a href="#process">{t.nav.process}</a>
-            </li>
-            <li>
-              <a href="#inquire" className="site-nav__cta">
-                {t.nav.inquire}
-              </a>
-            </li>
-          </ul>
-        </nav>
-        <LangSwitch />
-      </header>
-
-      <p className="demo-ribbon" role="note">
-        {t.demoBadge}
-      </p>
-
-      <main id="main">
-        <section id="studio" className="studio" aria-labelledby="studio-title" tabIndex={-1}>
-          <div className="masthead">
-            <span className="label">{t.hero.kicker}</span>
-            {t.hero.meta.map((m) => (
-              <span key={m} className="label masthead__meta">
-                {m}
+      <section className="cover" aria-labelledby="cover-title">
+        <Picture name="campaign-hero" alt={h.heroAlt} sizes="100vw" className="cover__img" priority />
+        <div className="cover__shade" aria-hidden="true" />
+        <div className="cover__content">
+          <span className="label cover__kicker">{h.kicker}</span>
+          <h1 id="cover-title" className="display display--cover">
+            <span className="display__clip">
+              <span className="display__line display__code" dir="ltr">
+                ARC—01
               </span>
-            ))}
+            </span>
+            <span className="display__clip">
+              <span className="display__line display__headline">{h.headline}</span>
+            </span>
+          </h1>
+          <p className="cover__lede">{h.lede}</p>
+          <div className="cover__actions">
+            <Cta href={href(lang, "arc01")} variant="light">
+              {h.explore}
+            </Cta>
+            <Cta href={href(lang, "configure")} variant="outline-light">
+              {h.configure}
+            </Cta>
           </div>
-          <div className="hero">
-            <h1 id="studio-title" className="display">
-              <span className="display__clip">
-                <span className="display__line display__code" dir="ltr">
-                  ARC—01
-                </span>
-              </span>
-              <span className="display__clip">
-                <span className="display__line display__headline">{t.hero.headline}</span>
-              </span>
-            </h1>
-            <p className="lede">{t.hero.lede}</p>
-          </div>
-          <div className="studio__grid">
-            <Viewer />
-            <ConfigPanel />
-          </div>
-        </section>
-
-        <section className="story" aria-labelledby="story-title">
-          <header className="section-head story__head" data-reveal>
-            <span className="label">{t.story.kicker}</span>
-            <h2 id="story-title" className="section-title">
-              {t.story.title}
-            </h2>
-            <p className="story__lede">{t.story.lede}</p>
-          </header>
-          <figure className="story__cinematic" data-reveal>
-            {/* eslint-disable-next-line @next/next/no-img-element -- pre-rendered still, static export */}
-            <img
-              src="/images/story-cinematic.webp"
-              alt={t.story.cinematicAlt}
-              width={2100}
-              height={900}
-              loading="lazy"
-              decoding="async"
-            />
-            <figcaption className="label">{t.story.cinematicCaption}</figcaption>
-          </figure>
-          <ul className="story__details">
-            {t.story.details.map((d, i) => {
-              const shot = STORY_SHOTS[i]!;
-              return (
-                <li key={d.title} className="detail" data-reveal>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- pre-rendered still, static export */}
-                  <img src={shot.src} alt={d.alt} width={1000} height={1000} loading="lazy" decoding="async" />
-                  <h3 className="detail__title">{d.title}</h3>
-                  <p className="detail__body">{d.body}</p>
-                  <StudioLink view={shot.view} patch={shot.patch}>
-                    {d.cta}
-                  </StudioLink>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        <section id="notes" className="notes" aria-labelledby="notes-title">
-          <header className="section-head" data-reveal>
-            <span className="label">{t.notes.kicker}</span>
-            <h2 id="notes-title" className="section-title">
-              {t.notes.title}
-            </h2>
-          </header>
-
-          <figure className="drawing drawing--side drawing--animate" data-reveal>
-            <div
-              className="drawing__svg"
-              role="img"
-              aria-label={t.notes.drawingSide}
-              dangerouslySetInnerHTML={{ __html: SIDE_SVG }}
-            />
-            <figcaption className="label">
-              <span dir="ltr">ARC—01 · 1:1 · </span>
-              {t.notes.drawingSide}
-            </figcaption>
-          </figure>
-
-          <ol className="chapters">
-            {t.notes.chapters.map((c, i) => {
-              const action = CHAPTER_ACTIONS[i]!;
-              return (
-                <li key={c.title} className="chapter" data-reveal>
-                  <span className="chapter__num" aria-hidden="true">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <h3 className="chapter__title">{c.title}</h3>
-                  <p className="chapter__body">{c.body}</p>
-                  <StudioLink view={action.view} patch={action.patch}>
-                    {c.cta}
-                  </StudioLink>
-                </li>
-              );
-            })}
-          </ol>
-
-          <div className="proportions" data-reveal>
-            <figure className="drawing drawing--plan">
-              {/* eslint-disable-next-line @next/next/no-img-element -- static SVG drawing */}
-              <img src="/drawings/arc01-plan.svg" alt={t.notes.drawingPlan} width={5020} height={2400} loading="lazy" />
-            </figure>
-            <div className="proportions__table">
-              <h3 className="proportions__title">{t.notes.proportionsTitle}</h3>
-              <dl>
-                {(
-                  [
-                    [t.notes.proportions.length, MODEL_FACTS.lengthM],
-                    [t.notes.proportions.wheelbase, MODEL_FACTS.wheelbaseM],
-                    [t.notes.proportions.width, MODEL_FACTS.widthM],
-                    [t.notes.proportions.height, MODEL_FACTS.heightM],
-                  ] as const
-                ).map(([k, v]) => (
-                  <div key={k}>
-                    <dt>{k}</dt>
-                    <dd>
-                      <span dir="ltr">{fmt(lang, v)}</span> {t.unit}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="proportions__note">{t.notes.proportionsNote}</p>
-            </div>
-          </div>
-        </section>
-
-        <section id="process" className="process" aria-labelledby="process-title">
-          <header className="section-head" data-reveal>
-            <span className="label">{t.process.kicker}</span>
-            <h2 id="process-title" className="section-title">
-              {t.process.title}
-            </h2>
-          </header>
-          <ol className="process__steps">
-            {t.process.steps.map((s, i) => (
-              <li key={s.title} data-reveal>
-                <span className="process__num label" aria-hidden="true">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3>{s.title}</h3>
-                <p>{s.body}</p>
-              </li>
-            ))}
-          </ol>
-          <dl className="facts" data-reveal>
-            <div>
-              <dt className="label">{t.process.facts.size}</dt>
-              <dd dir="ltr">{(MODEL_FACTS.glbKiB / 1024).toFixed(2)} MiB GLB</dd>
-            </div>
-            <div>
-              <dt className="label">{t.process.facts.tris}</dt>
-              <dd dir="ltr">{MODEL_FACTS.triangles.toLocaleString("en")}</dd>
-            </div>
-            <div>
-              <dt className="label">{t.process.facts.source}</dt>
-              <dd dir="ltr">
-                <code>{t.process.facts.sourceValue}</code>
-              </dd>
-            </div>
-          </dl>
-        </section>
-
-        <section id="inquire" className="inquiry" aria-labelledby="inquiry-title">
-          <div className="inquiry__inner" data-reveal>
-            <span className="label">{t.inquiry.kicker}</span>
-            <h2 id="inquiry-title" className="inquiry__title">
-              {t.inquiry.title}
-            </h2>
-            <p className="inquiry__body">{t.inquiry.body}</p>
-            <div className="inquiry__actions">
-              <a className="btn btn--light" href={INQUIRY_URL} target="_blank" rel="noopener noreferrer">
-                {t.inquiry.cta}
-                <span className="btn__arrow" aria-hidden="true">
-                  ↗
-                </span>
-              </a>
-              <p className="inquiry__current">
-                <span className="label">{t.inquiry.current}</span>
-                <InquiryCode />
-              </p>
-            </div>
-            <p className="inquiry__note">{t.inquiry.note}</p>
-          </div>
-        </section>
-      </main>
-
-      <footer className="site-footer">
-        <p className="site-footer__disclaimer">{t.footer.disclaimer}</p>
-        <p className="site-footer__assets">{t.footer.assets}</p>
-        <div className="site-footer__row">
-          <span className="label">{t.footer.copyright}</span>
-          <LangSwitch />
         </div>
-      </footer>
+        <RenderNote tone="light">{c.renderNote}</RenderNote>
+      </section>
 
-      <Reveal />
-    </StudioProvider>
+      <section className="intro wrap" aria-labelledby="intro-title">
+        <span className="label" data-reveal>
+          {h.intro.kicker}
+        </span>
+        <h2 id="intro-title" className="intro__title" data-reveal>
+          {h.intro.title}
+        </h2>
+        <p className="intro__body" data-reveal>
+          {h.intro.body}
+        </p>
+      </section>
+
+      <section className="range wrap" aria-labelledby="range-title">
+        <div className="section-row">
+          <SectionHead kicker={h.range.kicker} title={h.range.title} id="range-title" />
+          <Link className="text-link" href={href(lang, "models")}>
+            {h.range.all}
+          </Link>
+        </div>
+        <div className="range__grid">
+          <article className="model-card model-card--hero" data-reveal>
+            <Link href={href(lang, "arc01")} className="model-card__media" tabIndex={-1} aria-hidden="true">
+              <Picture name="front-three-quarter" alt="" sizes="(min-width: 1024px) 60vw, 100vw" />
+            </Link>
+            <div className="model-card__body">
+              <span className="tag">{m.arc01.tag}</span>
+              <h3 className="model-card__name" dir="ltr">
+                {m.arc01.name}
+              </h3>
+              <p className="model-card__type">{m.arc01.type}</p>
+              <p>{m.arc01.body}</p>
+              <div className="model-card__actions">
+                <Cta href={href(lang, "arc01")}>{m.arc01.explore}</Cta>
+                <Cta href={href(lang, "configure")} variant="ghost">
+                  {m.arc01.configure}
+                </Cta>
+              </div>
+            </div>
+          </article>
+          {studies.map((s) => (
+            <article key={s.id} className="model-card model-card--study" data-reveal>
+              <Link href={`${href(lang, "studies")}#${s.id}`} className="model-card__link">
+                <span className="model-card__drawing">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- static SVG line drawing */}
+                  <img src={s.drawing} alt="" width={5490} height={1440} loading="lazy" />
+                </span>
+                <span className="tag tag--outline">{s.status}</span>
+                <h3 className="model-card__name">
+                  {s.code} · {s.name}
+                </h3>
+                <p className="model-card__type">{s.type}</p>
+              </Link>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="feature wrap" aria-labelledby="design-title">
+        <figure className="feature__media" data-reveal>
+          <Picture name="side-profile" alt={h.design.imageAlt} sizes="(min-width: 1024px) 58vw, 100vw" />
+          <RenderNote>{c.renderNote}</RenderNote>
+        </figure>
+        <div className="feature__text">
+          <SectionHead kicker={h.design.kicker} title={h.design.title} id="design-title" />
+          <p data-reveal>{h.design.body}</p>
+          <Cta href={href(lang, "design")} variant="ghost">
+            {h.design.cta}
+          </Cta>
+        </div>
+      </section>
+
+      <section className="band" aria-labelledby="band-title">
+        <figure className="band__media">
+          <Picture name="rear-three-quarter" alt={h.configureBand.imageAlt} sizes="100vw" />
+        </figure>
+        <div className="band__content wrap">
+          <SectionHead kicker={h.configureBand.kicker} title={h.configureBand.title} id="band-title" className="section-head--light" />
+          <p className="band__body" data-reveal>
+            {h.configureBand.body}
+          </p>
+          <dl className="stats" data-reveal>
+            {h.configureBand.stats.map((s) => (
+              <div key={s.label}>
+                <dt>{s.label}</dt>
+                <dd dir="ltr">{s.n}</dd>
+              </div>
+            ))}
+          </dl>
+          <Cta href={href(lang, "configure")} variant="light">
+            {h.configureBand.cta}
+          </Cta>
+          <RenderNote tone="light">{c.renderNote}</RenderNote>
+        </div>
+      </section>
+
+      <section className="feature feature--reverse wrap" aria-labelledby="tech-title">
+        <figure className="feature__media" data-reveal>
+          <Picture name="detail-light" alt={c.technology.imageAlt} sizes="(min-width: 1024px) 40vw, 100vw" className="pic--portrait" />
+          <RenderNote>{c.renderNote}</RenderNote>
+        </figure>
+        <div className="feature__text">
+          <SectionHead kicker={h.technology.kicker} title={h.technology.title} id="tech-title" />
+          <p data-reveal>{h.technology.body}</p>
+          <ul className="ticks" data-reveal>
+            {h.technology.points.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+          <Cta href={href(lang, "technology")} variant="ghost">
+            {h.technology.cta}
+          </Cta>
+        </div>
+      </section>
+
+      <section className="stories-teaser wrap" aria-labelledby="stories-title">
+        <div className="section-row">
+          <SectionHead kicker={h.stories.kicker} title={h.stories.title} id="stories-title" />
+          <Link className="text-link" href={href(lang, "stories")}>
+            {h.stories.all}
+          </Link>
+        </div>
+        <div className="story-grid">
+          {c.stories.items.map((s) => (
+            <StoryCard key={s.slug} lang={lang} story={s} />
+          ))}
+        </div>
+      </section>
+
+      <section className="duo wrap" aria-label={`${h.visit.studio.kicker} · ${h.visit.showroom.kicker}`}>
+        {[
+          { v: h.visit.studio, route: "studio" as const },
+          { v: h.visit.showroom, route: "showroom" as const },
+        ].map(({ v, route }) => (
+          <article key={route} className="duo__card" data-reveal>
+            <span className="label">{v.kicker}</span>
+            <h2 className="duo__title">{v.title}</h2>
+            <p>{v.body}</p>
+            <Cta href={href(lang, route)} variant="ghost">
+              {v.cta}
+            </Cta>
+          </article>
+        ))}
+      </section>
+    </>
   );
 }

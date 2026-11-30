@@ -53,6 +53,7 @@ export interface Dict {
     note: string;
     cta: string;
     ctaNote: string;
+    showroom: string;
   };
   caption: (p: { paint: string; wheel: string; trim: string; light: string; view: string }) => string;
   notes: {
@@ -152,6 +153,7 @@ const en: Dict = {
     note: "A design study. There is no price, no order and no vehicle for sale.",
     cta: "Inquire with IYC",
     ctaNote: "Opens iyc.global in a new tab",
+    showroom: "Take it to the showroom",
   },
   caption: ({ paint, wheel, trim, light, view }) =>
     `Showing ARC-01 in ${paint} with ${wheel} wheels and ${trim} trim, ${light} lighting, ${view} view.`,
@@ -318,6 +320,7 @@ const ar: Dict = {
     note: "هذه دراسة تصميمية. لا يوجد سعر ولا طلب شراء ولا سيارة معروضة للبيع.",
     cta: "استفسر لدى IYC",
     ctaNote: "يفتح iyc.global في علامة تبويب جديدة",
+    showroom: "انقلها إلى صالة العرض",
   },
   caption: ({ paint, wheel, trim, light, view }) =>
     `يظهر ARC-01 بطلاء ${paint} مع عجلات ${wheel} وتشطيب ${trim}، بإضاءة ${light}، من زاوية ${view}.`,

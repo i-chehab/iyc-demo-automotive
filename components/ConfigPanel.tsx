@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState } from "react";
 import { DICTS, INQUIRY_URL } from "@/lib/i18n";
 import {
@@ -11,6 +12,7 @@ import {
   WHEELS,
   DEFAULT_CONFIG,
   configCode,
+  configToSearch,
   type Config,
 } from "@/lib/options";
 import { useStudio } from "./StudioProvider";
@@ -167,6 +169,9 @@ export function Summary() {
         <button type="button" className="btn btn--ghost" onClick={copy}>
           {t.summary.copy}
         </button>
+        <Link className="btn btn--ghost" href={`/${locale}/showroom/${configToSearch(config, "")}`} data-testid="to-showroom">
+          {t.summary.showroom}
+        </Link>
         <a className="btn btn--solid" href={INQUIRY_URL} target="_blank" rel="noopener noreferrer">
           {t.summary.cta}
           <span className="sr-only"> ({t.summary.ctaNote})</span>

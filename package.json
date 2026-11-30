@@ -2,7 +2,7 @@
   "name": "ostrel-arc-configurator",
   "version": "0.1.0",
   "private": true,
-  "description": "IYC creative demo D02: fictional automotive design studio with an interactive 3D configurator.",
+  "description": "IYC creative demo D02: bilingual multi-page site for a fictional automotive design studio, with an interactive 3D configurator.",
   "packageManager": "pnpm@10.34.9",
   "engines": {
     "node": ">=22 <23"
@@ -17,6 +17,9 @@
     "test:e2e:gpu": "E2E_GPU=1 playwright test",
     "assets": "blender --background --factory-startup --python blender/build_concept.py -- --out public/models/arc01.glb --svg public/drawings",
     "assets:render": "blender --background --factory-startup --python blender/build_concept.py -- --out public/models/arc01.glb --svg public/drawings --render public/images --samples 96",
+    "assets:campaign": "blender --background --factory-startup --python blender/campaign_stills.py -- --out renders --samples 64",
+    "assets:studies": "python3 scripts/study_drawings.py",
+    "images": "python3 scripts/encode_images.py",
     "assets:measure": "blender --background --factory-startup --python blender/measure.py -- public/models/arc01.glb",
     "test:screenshots": "SCREENSHOTS=1 playwright test tests/screenshots.spec.ts",
     "check": "pnpm lint && pnpm typecheck && pnpm build"

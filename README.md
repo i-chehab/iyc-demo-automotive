@@ -1,13 +1,31 @@
-# Ostrel ARC-01 — automotive 3D configurator (IYC creative demo D02)
+# Ostrel — ARC-01 concept site (IYC creative demo D02)
 
-An editorial site for **Ostrel Form Studio**, a fictional automotive design studio, built around **ARC-01**, an original procedurally modelled concept coupé. It's an IYC concept demo, not client work. No real brand, vehicle, price, order flow or performance claim.
+A bilingual (English / Arabic) multi-page website for **Ostrel Form Studio**, a fictional automotive design studio, built around **ARC-01**, an original procedurally modelled concept coupé, and its live 3D configurator. It's an IYC concept demo, not client work. There is no real brand, vehicle, price, dealer, order flow or performance claim, and every image is labelled as a computer render or a line drawing.
 
-- Real-time WebGL configurator: orbit, pinch-zoom, six camera presets, keyboard control
-- Options that the model supports: 5 paints, 3 wheel designs (separate meshes), 3 trim finishes (trim, wheels, calipers), 3 lighting modes (studio, dusk, night with emissive light bars)
-- Configuration summary with a code, shareable URL, reset, and an inquiry CTA to https://iyc.global/ (nothing is submitted from the page)
-- English and Arabic (`/en/`, `/ar/`) with a mirrored RTL layout, Arabic typography, and the configuration carried across the language switch
-- Feature storytelling: one cinematic still and three close-ups (offline Cycles renders of the same model) that open the matching configuration live, plus design notes with "show in studio" actions, a scroll-drawn side elevation and measured study proportions
-- Non-WebGL fallback (still render + fully working options), reduced-motion support, a text caption describing the current view
+**Routes** (each one exists under `/en/` and `/ar/`, with a statically exported `index.html`):
+
+| Path | Page |
+| --- | --- |
+| `/` | Cinematic home: ARC-01 campaign, design, configurator, technology, journal, studio and showroom |
+| `/models/` | Model range: the ARC-01 flagship, two clearly labelled sketch-stage design studies, and a table of what exists for each |
+| `/models/arc-01/` | Model detail: exterior gallery (keyboard, swipe, full screen), design story, materials and options with deep links, illustrative dimensions, an honest note on the cabin |
+| `/models/studies/` | Study 02 Longline and Study 03 Fieldline: line drawings derived from the ARC-01 elevation |
+| `/configure/` | The V2 configurator, unchanged in function, plus curated looks and the inquiry block |
+| `/design/` | Principles, the animated elevation, the four design decisions, colour and material, proportions |
+| `/technology/` | How the study is made and shown (procedural geometry, named-part GLB, live PBR, renders, accessibility, performance). No invented powertrain data. |
+| `/stories/`, `/stories/one-line/`, `/stories/light-signature/` | Journal index and two editorial stories |
+| `/studio/` | Studio story: the fictional-brand disclosure, beliefs, method, and what the studio won't do |
+| `/showroom/` | Inquiry and showroom: shows the configuration you bring, three ways to see ARC-01, an FAQ, and the CTA to https://iyc.global/. No dealers, booking or form. |
+
+**Configurator** (preserved from V2):
+
+- Real-time WebGL: orbit, pinch-zoom, six camera presets, keyboard control
+- 5 paints, 3 wheel designs (separate meshes, so only the selected rim is visible from the first frame), 3 trim finishes, and 3 lighting modes (studio, dusk, night with emissive light bars)
+- Configuration code, shareable URL, reset, copy link, "take it to the showroom", and an external inquiry CTA (nothing is submitted)
+- Deep links: `?paint=&wheel=&trim=&light=` restore a configuration. `?view=threeQuarter|profile|front|rear|top|wheel` frames the camera once the model is ready (the parameter is then dropped from the address). V2 links to `/<lang>/?paint=…` forward to `/<lang>/configure/?paint=…`.
+- The language switch keeps the current page and configuration
+- Non-WebGL fallback (still render with working options), `?no3d` to force it, reduced-motion support, and a live text caption of the current view
+- The 3D engine and GLB load only on `/configure/`, lazily, when the stage nears the viewport
 
 ## Requirements
 
@@ -27,10 +45,12 @@ pnpm build                   # static export to ./out
 pnpm start                   # serve ./out on http://127.0.0.1:4172/ (zero-dependency Node server, gzip)
 pnpm test:e2e                # Playwright: desktop + mobile (Pixel 7), EN/AR, reduced motion, WebGL fallback, GLB contract
 pnpm test:e2e:gpu            # same suite on the machine's real GPU (ANGLE/OpenGL) instead of SwiftShader
-pnpm test:screenshots        # writes review screenshots to ./screenshots/after (./screenshots/before = previous model)
+pnpm test:screenshots        # writes the review captures to ./screenshots/site (JPEG, 2x)
 ```
 
-The e2e suite starts its own static server on port 4182 (override with `E2E_PORT`) and needs a fresh `pnpm build` first. By default headless Chromium runs WebGL in software (SwiftShader); `E2E_GPU=1` switches to the real GPU. Both are set in `playwright.config.ts`.
+The e2e suite starts its own static server on port 4182 (override with `E2E_PORT`) and needs a fresh `pnpm build` first. By default headless Chromium runs WebGL in software (SwiftShader); `E2E_GPU=1` switches to the real GPU. Both are set in `playwright.config.ts`. If the Chromium build pinned by `@playwright/test` isn't installed, point the suite at any local Chromium with `E2E_CHROMIUM=/path/to/chrome`.
+
+Test files: `site.spec.ts` (every route in both locales, metadata, assets, overflow at 320/375/412 px, navigation, mobile menu, locale switch, end-to-end journeys, no third-party requests), `configurator.spec.ts` (the V2 configurator suite, now on `/configure/`), `fallback.spec.ts`, `no-webgl.spec.ts`, `model.spec.ts` (GLB contract) and `screenshots.spec.ts` (captures only, skipped unless `SCREENSHOTS=1`).
 
 ## Asset pipeline
 
@@ -61,6 +81,16 @@ How the script builds the car (v2):
    - The wheel nodes are `Rim_<Design>_<FL|FR|RL|RR>`, `Tyre_*`, `Disc_*` and `Caliper_*`.
    - `tests/model.spec.ts` checks this contract and a 2.5 MB size budget.
 
+### Website imagery
+
+```bash
+pnpm assets:campaign  # 8 Cycles stills of the committed GLB into renders/ (about 6 min each on 4 threads)
+pnpm assets:studies   # Study 02/03 side elevations derived from public/drawings/arc01-side.svg
+pnpm images           # AVIF + WebP variants (480–2400 px) into public/images/campaign + lib/image-manifest.json
+```
+
+`blender/campaign_stills.py` imports `public/models/arc01.glb` rather than regenerating geometry, so the stills always match the configurator. It builds the dark gallery, the pale cyclorama and the dusk hall from planes, a cove and area lights; the polished-concrete floor is procedural noise. Flags: `--preview` (30 % size, 16 samples), `--shots a,b`, `--samples N`. The committed stills were rendered with Blender 5.1.2 as the `bpy` Python module (`pip install bpy==5.1.2` on Python 3.13, then `python blender/campaign_stills.py -- --out renders`); the `pnpm assets:campaign` form uses a Blender binary instead. `renders/` holds the lossless masters and is git-ignored. `components/Picture.tsx` serves the variants as `<picture>` with intrinsic sizes and preloads only the page hero. Gaps in photographic realism and briefs for upgrading are in `docs/IMAGE_BRIEFS.md`.
+
 The previous (v1) generator, GLB, drawings and stills are kept in `asset-backup/v1/`. To revert, copy them back into `blender/` and `public/`.
 
 The distro Blender build used here has no Draco library and no OpenImageDenoise. The stills therefore disable caustics and clamp indirect light instead of denoising (the script turns OIDN on automatically when the build has it), and the GLB isn't Draco-compressed. Transfer compression comes from the server instead (the GLB gzips from 2.0 MB to about 0.9 MB). The bundled `scripts/serve-static.mjs` and the nginx config both gzip `.glb`.
@@ -69,29 +99,36 @@ The distro Blender build used here has no Draco library and no OpenImageDenoise.
 
 ```
 app/
-  (root)/            "/" language gate (meta refresh to /en/)
-  [lang]/            root layout per locale (lang/dir, fonts, metadata) + page
-  globals.css        the whole visual system (logical properties for RTL)
+  (root)/                  "/" language gate (meta refresh to /en/)
+  [lang]/layout.tsx        per-locale root: lang/dir, fonts, header, demo ribbon, footer, Reveal
+  [lang]/page.tsx          home
+  [lang]/models/…          range, arc-01 detail, studies
+  [lang]/configure/        configurator (StudioProvider + Viewer + ConfigPanel)
+  [lang]/design|technology|studio|showroom/
+  [lang]/stories/[slug]/   journal (generateStaticParams, dynamicParams = false)
+  globals.css              V2 visual system (tokens, configurator)
+  site.css                 site shell and editorial pages (logical properties for RTL)
 components/
-  StudioProvider     config state, URL sync, view requests, reduced-motion detection
-  Viewer             lazy-starts the engine (IntersectionObserver + dynamic import), poster/fallback,
-                     camera toolbar, keyboard handling, live caption
-  ConfigPanel        native radio groups (fieldset/legend) + Summary (code, reset, copy link, CTA)
-  StudioLink         story CTAs: apply a preset, scroll to and focus the stage
-  Reveal             GSAP one-shot reveals + elevation draw-in (skipped under reduced motion)
+  site/SiteHeader          nav with aria-current, Configure CTA, locale switch, mobile menu (Escape, focus)
+  site/SiteFooter, Breadcrumbs, Gallery, StoryCard, ShowroomConfig, Proportions, LegacyConfigRedirect, ui
+  Picture                  responsive AVIF/WebP from lib/image-manifest.json
+  StudioProvider           config state, URL sync (+ ?view= deep link), view requests
+  Viewer, ConfigPanel, StudioLink, WheelGlyph, InquiryCode   (V2 configurator)
+  LangSwitch               same page in the other locale, carrying paint/wheel/trim/light
+  Reveal                   GSAP one-shot reveals per route; mirrors reduced motion onto <html>
 lib/
-  engine.ts          imperative three.js viewer: demand rendering, OrbitControls, GSAP camera tweens,
-                     runtime PBR materials, procedural reflection environments per lighting mode
-                     (gradient dome + emissive softboxes/strips, PMREM), baked ground shadow, lamp pools
-  options.ts         option ids, material specs, config code, URL (de)serialisation, measured facts
-  i18n.ts            EN / AR dictionaries
-blender/             asset generator + measurement script
-tests/               Playwright specs
+  content/{en,ar,types}.ts editorial copy for every page
+  i18n.ts                  configurator dictionaries (V2)
+  routes.ts, meta.ts       route table, active state, per-route metadata (canonical, hreflang, OG, robots)
+  engine.ts, options.ts    three.js viewer and option model (V2)
+blender/                   GLB generator (V2) + campaign_stills.py
+scripts/                   serve-static.mjs, encode_images.py, study_drawings.py
+tests/                     Playwright specs
 ```
 
-- The site is a static export with no backend or database, and it uses no trackers or third-party requests at runtime.
-- Three.js is driven imperatively instead of through React Three Fiber: there's one viewer, frames render on demand only, and camera tweens and keyboard orbit need direct control. That's one dependency fewer.
-- The first paint is usable before WebGL starts. The text, options and a pre-rendered still are server-rendered, and the 3D bundle and GLB load lazily.
+- The site is a static export with no backend or database. It makes no third-party requests at runtime (fonts are self-hosted) and collects no personal data.
+- Three.js is still driven imperatively; only the configurator imports it.
+- Search indexing is off: every page sends `robots: noindex, nofollow` until the owner approves publication. Build with `NEXT_PUBLIC_ALLOW_INDEXING=1` to lift it. There is deliberately no sitemap while the site is noindex.
 
 ## Deployment
 
@@ -103,7 +140,7 @@ The site is a fully static export: HTML, JS, CSS, one GLB and images. There's no
 | --- | --- |
 | Build machine | Node 22.x, pnpm 10.34.9, about 650 MB disk for `node_modules` + `.next`, ≥ 2 GB RAM recommended. Measured: about 20 s and about 0.86 GB peak RSS for the largest process on an 8-core laptop, after install. |
 | Build-time network | npm registry (`pnpm install`) and Google Fonts (`pnpm build`) |
-| Build-time variable | `NEXT_PUBLIC_SITE_URL`: the public origin, for example `https://arc01.example.com`. It's baked into the canonical, hreflang and Open Graph URLs. |
+| Build-time variables | `NEXT_PUBLIC_SITE_URL`: the public origin, for example `https://arc01.example.com`. It's baked into the canonical, hreflang and Open Graph URLs. `NEXT_PUBLIC_ALLOW_INDEXING=1` removes the noindex directive (only after publication approval). |
 | Output | `out/`, 5.1 MB in total. The largest file is `models/arc01.glb`: 2.0 MB raw, about 0.9 MB gzipped. |
 | Runtime | Any static host, CDN or nginx. No Node process is required in production. |
 
@@ -140,6 +177,7 @@ The image runs nginx only. TLS is expected to terminate at a proxy, load balance
 ### Deployment limitations
 
 - **The build is per origin.** `NEXT_PUBLIC_SITE_URL` is compiled in. The local `out/` was built with the default `http://127.0.0.1:4172`, so rebuild it with the real origin before uploading.
+- **Search indexing is off by default** (see Architecture).
 - **`/` is a client-side language gate.** It's a meta refresh plus links to `/en/`, with no server-side `Accept-Language` redirect. This is inherent to a static export.
 - **No security headers beyond the basics.** nginx sends `X-Content-Type-Options` and `Referrer-Policy` only. HTTPS, HSTS and a Content-Security-Policy are left to the edge. A CSP would need to allow Next's inline bootstrap scripts.
 - **The Docker image build wasn't run end to end here.** `node:22-alpine` wasn't cached locally and the registry link is slow. The runtime half was verified: the exact `docker/nginx.conf` on `nginx:1.27-alpine` serving the built `out/`, checked for MIME types, gzip, redirects, 404 and caching, plus a browser load with the model ready and no console errors.
@@ -150,6 +188,6 @@ Nothing in this repo deploys, pushes or changes DNS.
 
 ## Licensing
 
-See `ASSET_LICENSES.md`. All geometry, drawings and renders are original and generated here. Typefaces are SIL OFL.
+See `ASSET_LICENSES.md`. All geometry, drawings and renders are original and generated here. No stock imagery, photographs or AI-generated images are used. Typefaces are SIL OFL. The implementation report for this version is `docs/REPORT.md`.
 # iyc-demo-automotive
 # iyc-demo-automotive

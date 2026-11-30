@@ -106,6 +106,17 @@ export function Viewer() {
     engineRef.current?.goTo(viewRequest.view, motionRef.current);
   }, [viewRequest]);
 
+  // A view requested before the model was ready (e.g. a ?view= deep link) is applied once it is.
+  const pendingView = useRef(viewRequest);
+  useEffect(() => {
+    pendingView.current = viewRequest;
+  }, [viewRequest]);
+  useEffect(() => {
+    if (status !== "ready") return;
+    const req = pendingView.current;
+    if (req.nonce > 0 && req.view !== "threeQuarter") engineRef.current?.goTo(req.view, true);
+  }, [status]);
+
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const eng = engineRef.current;
     if (!eng || status !== "ready") return;

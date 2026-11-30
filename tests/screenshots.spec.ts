@@ -1,89 +1,106 @@
-import { test } from "@playwright/test";
+import { test, type Page } from "@playwright/test";
 import { waitFor3D } from "./helpers";
 
-// Captures review screenshots into ./screenshots/after (not a pixel-diff suite).
-// ./screenshots/before holds the captures of the previous model for comparison.
-const DIR = "screenshots/after";
+// Review captures of the finished site into ./screenshots/site (not a pixel-diff suite).
+// ./screenshots/before and ./screenshots/after hold the V1 and V2 configurator captures.
+const DIR = "screenshots/site";
 
-test.describe("screenshots", () => {
-  test.skip(!process.env.SCREENSHOTS, "set SCREENSHOTS=1 to capture");
-  test.setTimeout(360_000); // software WebGL in headless CI is slow
+test.skip(!process.env.SCREENSHOTS, "set SCREENSHOTS=1 to capture");
+test.use({ deviceScaleFactor: 2 });
+test.setTimeout(360_000); // software WebGL in headless Chromium is slow
 
-  for (const lang of ["en", "ar"] as const) {
-    test(`${lang} hero + full page`, async ({ page }, info) => {
-      const p = info.project.name;
-      await page.goto(`/${lang}/`);
-      await waitFor3D(page);
-      await page.waitForTimeout(1800);
-      await page.screenshot({ path: `${DIR}/${lang}-${p}-hero.png` });
-      await page.locator("label", { hasText: lang === "en" ? "Oxide" : "أكسيد" }).click();
-      await page.locator("label", { hasText: lang === "en" ? "Night" : "ليل" }).click();
-      await page.waitForTimeout(600);
-      await page.getByTestId("stage").screenshot({ path: `${DIR}/${lang}-${p}-night-stage.png` });
-      await page.locator("label", { hasText: lang === "en" ? "Studio" : "استوديو" }).click();
-      await page.locator("label", { hasText: lang === "en" ? "Chalk" : "طباشير" }).click();
-      await page.locator("label", { hasText: lang === "en" ? "Titanium" : "تيتانيوم" }).click();
-      await page.locator("label", { hasText: lang === "en" ? "Monolith" : "الكتلة" }).first().click();
-      await page.keyboard.press("Tab");
-      await page.getByTestId("stage").focus();
-      await page.keyboard.press("6");
-      await page.waitForTimeout(1600);
-      await page.getByTestId("stage").screenshot({ path: `${DIR}/${lang}-${p}-wheel-stage.png` });
-    });
+/** Load every lazy image and let one-shot reveals finish before capturing. */
+async function settle(page: Page) {
+  const h = await page.evaluate(() => document.body.scrollHeight);
+  for (let y = 0; y < h; y += 500) {
+    await page.mouse.wheel(0, 500);
+    await page.waitForTimeout(40);
   }
+  await page.evaluate(async () => {
+    document.querySelectorAll("img").forEach((i) => (i.loading = "eager"));
+    await Promise.all([...document.images].map((i) => i.decode().catch(() => undefined)));
+  });
+  await page.waitForTimeout(1200);
+}
 
-  for (const lang of ["en", "ar"] as const) {
-    // Full-page layout review; uses the still render so it doesn't wait on software WebGL.
-    test(`${lang} full page`, async ({ page }, info) => {
-      await page.goto(`/${lang}/?no3d`);
-      await page.evaluate(async () => {
-        for (let y = 0; y < document.body.scrollHeight; y += 400) {
-          window.scrollTo({ top: y, behavior: "instant" });
-          await new Promise((r) => setTimeout(r, 120));
-        }
-        window.scrollTo({ top: 0, behavior: "instant" });
-      });
-      await page.waitForTimeout(1500);
-      await page.screenshot({ path: `${DIR}/${lang}-${info.project.name}-full.png`, fullPage: true });
-    });
-  }
+async function shotAt(page: Page, selector: string, name: string, offset = 0) {
+  await page.locator(selector).first().evaluate((el, off) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - off), offset);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${DIR}/${name}.jpg`, type: "jpeg", quality: 82 });
+}
 
-  test("fallback", async ({ page }, info) => {
-    await page.goto("/en/?no3d");
-    await page.waitForTimeout(500);
-    await page.screenshot({ path: `${DIR}/en-${info.project.name}-fallback.png` });
+test.describe("desktop", () => {
+  test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop"));
+
+  test("home", async ({ page }) => {
+    await page.goto("/en/");
+    await settle(page);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${DIR}/01-en-home-hero.jpg`, type: "jpeg", quality: 82 });
+    await shotAt(page, ".range", "02-en-home-range", 60);
+    await shotAt(page, ".band", "03-en-home-configure-band", 0);
   });
 
-  test("story section", async ({ page }, info) => {
-    await page.goto("/en/?no3d");
-    const story = page.locator(".story");
-    await story.scrollIntoViewIfNeeded();
-    await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => undefined))));
-    await page.waitForTimeout(800);
-    await story.screenshot({ path: `${DIR}/en-${info.project.name}-story.png` });
+  test("models and ARC-01", async ({ page }) => {
+    await page.goto("/en/models/");
+    await settle(page);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: `${DIR}/04-en-models.jpg`, type: "jpeg", quality: 82 });
+    await page.goto("/en/models/arc-01/");
+    await settle(page);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: `${DIR}/05-en-arc01-detail.jpg`, type: "jpeg", quality: 82 });
+    await shotAt(page, "#gallery", "06-en-arc01-gallery", 70);
+    await shotAt(page, ".materials", "07-en-arc01-materials", 70);
   });
 
-  test("night front + studio profile", async ({ page }, info) => {
-    await page.goto("/en/?paint=chalk&light=night");
+  test("configurator", async ({ page }) => {
+    await page.goto("/en/configure/?paint=fjord&trim=titanium");
     await waitFor3D(page);
-    await page.getByTestId("stage").focus();
-    await page.keyboard.press("3");
-    await page.waitForTimeout(1600);
-    await page.getByTestId("stage").screenshot({ path: `${DIR}/en-${info.project.name}-night-front-stage.png` });
-    await page.locator("label", { hasText: "Studio" }).click();
-    await page.locator("label", { hasText: "Basalt" }).click();
-    await page.getByTestId("stage").focus();
-    await page.keyboard.press("2");
-    await page.waitForTimeout(1600);
-    await page.getByTestId("stage").screenshot({ path: `${DIR}/en-${info.project.name}-profile-stage.png` });
+    await page.waitForTimeout(2000);
+    await page.screenshot({ path: `${DIR}/08-en-configurator.jpg`, type: "jpeg", quality: 82 });
+    await page.goto("/ar/configure/?paint=oxide&wheel=lattice&trim=bronze&light=night&view=front");
+    await waitFor3D(page);
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: `${DIR}/09-ar-configurator-night.jpg`, type: "jpeg", quality: 82 });
   });
 
-  test("dusk rear", async ({ page }, info) => {
-    await page.goto("/en/?paint=fjord&trim=bronze&light=dusk&wheel=lattice");
+  test("secondary pages", async ({ page }) => {
+    for (const [path, name] of [
+      ["/en/models/studies/", "10-en-studies"],
+      ["/ar/design/", "11-ar-design"],
+      ["/en/technology/", "12-en-technology"],
+      ["/ar/stories/light-signature/", "13-ar-story"],
+      ["/en/showroom/?paint=oxide&trim=bronze", "14-en-showroom"],
+    ] as const) {
+      await page.goto(path);
+      await settle(page);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: `${DIR}/${name}.jpg`, type: "jpeg", quality: 82 });
+    }
+  });
+});
+
+test.describe("mobile", () => {
+  test.beforeEach(({}, info) => test.skip(info.project.name !== "mobile"));
+
+  test("home, menu and model", async ({ page }) => {
+    await page.goto("/ar/");
+    await settle(page);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${DIR}/15-ar-mobile-home.jpg`, type: "jpeg", quality: 82 });
+    await page.getByRole("button", { name: "القائمة" }).click();
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${DIR}/16-ar-mobile-menu.jpg`, type: "jpeg", quality: 82 });
+    await page.goto("/en/models/arc-01/");
+    await settle(page);
+    await shotAt(page, "#gallery", "17-en-mobile-gallery", 60);
+    await page.goto("/en/configure/?paint=chalk&wheel=monolith");
     await waitFor3D(page);
-    await page.getByTestId("stage").focus();
-    await page.keyboard.press("4");
-    await page.waitForTimeout(1600);
-    await page.getByTestId("stage").screenshot({ path: `${DIR}/en-${info.project.name}-dusk-rear-stage.png` });
+    await page.waitForTimeout(2000);
+    await page.screenshot({ path: `${DIR}/18-en-mobile-configurator.jpg`, type: "jpeg", quality: 82 });
   });
 });

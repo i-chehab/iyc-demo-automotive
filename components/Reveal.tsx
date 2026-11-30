@@ -1,16 +1,24 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useStudio } from "./StudioProvider";
+import { useReducedMotion } from "@/lib/motion";
 
 /**
- * One-shot entrance reveals for [data-reveal] blocks. Content is visible by
- * default (no-JS, reduced motion); GSAP only animates it in. No scroll hijacking.
+ * One-shot entrance reveals for [data-reveal] blocks, re-armed on every route.
+ * Content is visible by default (no-JS, reduced motion); GSAP only animates it in.
+ * Also mirrors the motion preference onto <html data-motion>. No scroll hijacking.
  */
 export function Reveal() {
-  const { reducedMotion } = useStudio();
+  const reducedMotion = useReducedMotion();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    document.documentElement.dataset.motion = reducedMotion ? "reduced" : "full";
+  }, [reducedMotion]);
+
   useEffect(() => {
     if (reducedMotion) return;
     gsap.registerPlugin(ScrollTrigger);
@@ -46,6 +54,6 @@ export function Reveal() {
       });
     });
     return () => ctx.revert();
-  }, [reducedMotion]);
+  }, [reducedMotion, pathname]);
   return null;
 }
