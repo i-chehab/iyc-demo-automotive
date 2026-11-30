@@ -29,8 +29,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       <LegacyConfigRedirect lang={lang} />
 
       <section className="cover" aria-labelledby="cover-title">
-        {/* AI-generated editorial concept (owner-approved); the model-exact render stays the OG image and in the gallery */}
-        <Picture name="editorial-campaign-hero" alt={h.coverAlt} sizes="100vw" className="cover__img cover__img--editorial" priority />
+        <Picture name="campaign-hero" alt={h.heroAlt} sizes="100vw" className="cover__img" priority />
         <div className="cover__shade" aria-hidden="true" />
         <div className="cover__content">
           <span className="label cover__kicker">{h.kicker}</span>
@@ -54,7 +53,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             </Cta>
           </div>
         </div>
-        <RenderNote tone="light">{c.editorialNote}</RenderNote>
+        <RenderNote tone="light">{c.renderNote}</RenderNote>
       </section>
 
       <section className="intro wrap" aria-labelledby="intro-title">
@@ -182,6 +181,32 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           {c.stories.items.map((s) => (
             <StoryCard key={s.slug} lang={lang} story={s} />
           ))}
+        </div>
+      </section>
+
+      {/* Brand campaign: AI-generated mood images of a different car, kept apart from every ARC-01 view */}
+      <section className="campaign" aria-labelledby="campaign-title">
+        <div className="wrap">
+          <SectionHead kicker={h.campaign.kicker} title={h.campaign.title} lede={h.campaign.lede} id="campaign-title" className="section-head--light" />
+          <figure className="campaign__wide" data-reveal>
+            <Picture name={h.campaign.items[0]!.image} alt={h.campaign.items[0]!.alt} sizes="(min-width: 1680px) 1600px, 100vw" />
+            <figcaption>
+              <RenderNote tone="light">{h.campaign.label}</RenderNote>
+            </figcaption>
+          </figure>
+          <div className="campaign__pair">
+            {h.campaign.items.slice(1).map((it) => (
+              <figure key={it.image} data-reveal>
+                <Picture name={it.image} alt={it.alt} sizes="(min-width: 1680px) 790px, (min-width: 760px) 48vw, 100vw" />
+                <figcaption>
+                  <RenderNote tone="light">{h.campaign.label}</RenderNote>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <Link className="text-link campaign__to-model" href={`${href(lang, "arc01")}#gallery`}>
+            {h.campaign.toModel}
+          </Link>
         </div>
       </section>
 

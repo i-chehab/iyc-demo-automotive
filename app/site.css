@@ -502,31 +502,6 @@ picture img {
     linear-gradient(to left, rgb(10 10 12 / 0.45), rgb(10 10 12 / 0) 50%);
 }
 
-/* AI-generated editorial cover: the car's bonnet sits under the wordmark, so the inline-start
-   shade is deeper than for the render (contrast measured in docs/IMAGE_INTEGRATION_REPORT.md) */
-.cover__img--editorial + .cover__shade {
-  background:
-    linear-gradient(to top, rgb(10 10 12 / 0.92) 0%, rgb(10 10 12 / 0.55) 34%, rgb(10 10 12 / 0) 62%),
-    linear-gradient(to right, rgb(10 10 12 / 0.74), rgb(10 10 12 / 0.5) 34%, rgb(10 10 12 / 0) 64%);
-}
-
-[dir="rtl"] .cover__img--editorial + .cover__shade {
-  background:
-    linear-gradient(to top, rgb(10 10 12 / 0.92) 0%, rgb(10 10 12 / 0.55) 34%, rgb(10 10 12 / 0) 62%),
-    linear-gradient(to left, rgb(10 10 12 / 0.74), rgb(10 10 12 / 0.5) 34%, rgb(10 10 12 / 0) 64%);
-}
-
-/* the AI label and the kicker cross bright paint and lit walls in this image: give them backing / full tone */
-.cover__img--editorial ~ .render-note {
-  padding: 4px 8px;
-  background: rgb(10 10 12 / 0.72);
-  color: var(--on-night);
-}
-
-.cover__img--editorial ~ .cover__content .cover__kicker {
-  color: var(--on-night);
-}
-
 .cover__content {
   position: relative;
   max-width: var(--maxw);
@@ -587,25 +562,10 @@ picture img {
     object-position: 60% 50%;
   }
 
-  /* the editorial car spans x 477–1648 of 1774 px: 3:2 keeps the whole car, centred */
-  .cover__img--editorial {
-    aspect-ratio: 3 / 2;
-  }
-
-  .cover__img--editorial img {
-    object-position: 90% 50%;
-  }
-
   .cover__shade {
     top: 0;
     bottom: auto;
     height: calc(75vw + 2px);
-    background: linear-gradient(to top, var(--night) 0%, rgb(13 14 16 / 0) 40%);
-  }
-
-  .cover__img--editorial + .cover__shade,
-  [dir="rtl"] .cover__img--editorial + .cover__shade {
-    height: calc(66.667vw + 2px);
     background: linear-gradient(to top, var(--night) 0%, rgb(13 14 16 / 0) 40%);
   }
 
@@ -1027,6 +987,51 @@ picture img {
   max-width: 52ch;
 }
 
+/* brand campaign: AI-generated mood images, captions below the frame (never over the car) */
+
+.campaign {
+  margin-block-start: clamp(72px, 10vw, 140px);
+  padding-block: clamp(56px, 8vw, 112px);
+  background: var(--night);
+  color: var(--on-night);
+  --focus: var(--bone);
+}
+
+.campaign .section-lede {
+  color: #d3d1cb;
+  max-width: 62ch;
+}
+
+.campaign figure {
+  margin: 0;
+}
+
+.campaign figure img {
+  background: var(--night-2);
+}
+
+.campaign__pair {
+  display: grid;
+  gap: 24px 20px;
+  grid-template-columns: minmax(0, 1fr);
+  margin-block-start: 28px;
+}
+
+@media (min-width: 760px) {
+  .campaign__pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.campaign figcaption .render-note {
+  margin-block-start: 10px;
+  line-height: 1.5;
+}
+
+.campaign__to-model {
+  margin-block-start: 28px;
+}
+
 /* duo */
 
 .duo {
@@ -1239,29 +1244,6 @@ picture img {
 
 .gallery__slide[hidden] {
   display: none;
-}
-
-/* in-image label for AI-generated editorial concept slides */
-.gallery__flag {
-  position: absolute;
-  inset-block-start: 12px;
-  inset-inline-start: 12px;
-  max-width: calc(100% - 24px);
-  padding: 5px 9px;
-  background: rgb(10 10 12 / 0.78);
-  color: var(--on-night);
-  font-family: var(--f-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  pointer-events: none;
-}
-
-[lang="ar"] .gallery__flag {
-  font-family: var(--f-body);
-  font-size: 12px;
-  letter-spacing: 0;
-  text-transform: none;
 }
 
 .gallery__slide img {

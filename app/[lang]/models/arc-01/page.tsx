@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Fragment } from "react";
 import { Picture } from "@/components/Picture";
 import { WheelGlyph } from "@/components/WheelGlyph";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
@@ -80,10 +79,7 @@ export default async function Arc01({ params }: { params: Promise<{ lang: string
           rtl={lang === "ar"}
           captions={g.items.map((it) => it.caption)}
           slides={g.items.map((it) => (
-            <Fragment key={it.image}>
-              <Picture name={it.image} alt={it.alt} sizes="(min-width: 1280px) 1200px, 100vw" />
-              {it.editorial ? <span className="gallery__flag">{g.editorialFlag}</span> : null}
-            </Fragment>
+            <Picture key={it.image} name={it.image} alt={it.alt} sizes="(min-width: 1280px) 1200px, 100vw" />
           ))}
           full={g.items.map((it) => (
             <Picture key={it.image} name={it.image} alt={it.alt} sizes="100vw" />
@@ -93,7 +89,6 @@ export default async function Arc01({ params }: { params: Promise<{ lang: string
           ))}
         />
         <p className="fine">{c.renderNote}.</p>
-        {g.items.some((it) => it.editorial) ? <p className="fine">{g.editorialNote}</p> : null}
       </section>
 
       <section className="wrap section" aria-labelledby="story-title">

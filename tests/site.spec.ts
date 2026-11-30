@@ -199,15 +199,15 @@ test.describe("journeys", () => {
 
     const gallery = page.getByRole("region", { name: "Gallery: Exterior" });
     await gallery.scrollIntoViewIfNeeded();
-    await expect(gallery.locator(".gallery__caption")).toContainText("01 / 09");
+    await expect(gallery.locator(".gallery__caption")).toContainText("01 / 07");
     await gallery.getByRole("button", { name: "Next image" }).click();
-    await expect(gallery.locator(".gallery__caption")).toContainText("02 / 09");
+    await expect(gallery.locator(".gallery__caption")).toContainText("02 / 07");
     await expect(gallery.locator(".gallery__slide:not([hidden]) img")).toHaveAttribute("alt", /Rear three-quarter/);
     await gallery.getByRole("button", { name: "Next image" }).focus();
     await page.keyboard.press("ArrowRight");
-    await expect(gallery.locator(".gallery__caption")).toContainText("03 / 09");
+    await expect(gallery.locator(".gallery__caption")).toContainText("03 / 07");
     await gallery.getByRole("button", { name: /Lattice wheel/ }).click();
-    await expect(gallery.locator(".gallery__caption")).toContainText("04 / 09");
+    await expect(gallery.locator(".gallery__caption")).toContainText("04 / 07");
     await gallery.getByTestId("gallery-open").click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();

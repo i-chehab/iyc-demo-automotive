@@ -56,8 +56,6 @@ export interface SiteContent {
   nav: Record<RouteKey, string> & { label: string; menu: string; close: string; configureCta: string };
   breadcrumb: string;
   renderNote: string;
-  /** Label for the owner-supplied AI-generated editorial concept images (not model-exact renders). */
-  editorialNote: string;
   drawingNote: string;
   readMore: string;
   footer: {
@@ -77,16 +75,25 @@ export interface SiteContent {
     lede: string;
     explore: string;
     configure: string;
-    /** Open Graph alt: the OG image stays the model-exact campaign render. */
     heroAlt: string;
-    /** Alt for the AI-generated editorial concept image on the cover. */
-    coverAlt: string;
     intro: { kicker: string; title: string; body: string };
     range: { kicker: string; title: string; all: string };
     design: Section & { cta: string; imageAlt: string };
     configureBand: Section & { cta: string; imageAlt: string; stats: { n: string; label: string }[] };
     technology: Section & { cta: string; points: string[] };
     stories: { kicker: string; title: string; all: string };
+    /**
+     * Brand campaign: owner-supplied AI-generated mood images of a different, four-door car. Kept
+     * apart from every place that identifies or configures ARC-01, and labelled on each image.
+     */
+    campaign: {
+      kicker: string;
+      title: string;
+      lede: string;
+      label: string;
+      toModel: string;
+      items: { image: string; alt: string }[];
+    };
     visit: { studio: Section & { cta: string }; showroom: Section & { cta: string } };
   };
 
@@ -118,10 +125,7 @@ export interface SiteContent {
       open: string;
       close: string;
       of: string;
-      /** `editorial`: an AI-generated concept image, flagged on the slide and explained in `editorialNote`. */
-      items: { image: string; alt: string; caption: string; editorial?: boolean }[];
-      editorialFlag: string;
-      editorialNote: string;
+      items: { image: string; alt: string; caption: string }[];
     };
     story: { kicker: string; title: string; lede: string; chapters: { title: string; body: string; cta: string; search: string }[] };
     materials: {
